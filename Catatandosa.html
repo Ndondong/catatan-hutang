@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CATATAN DOSA</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f4f4f4;
+      color: #333;
+    }
+    .dark-mode {
+      background-color: #121212;
+      color: #eee;
+    }
+    h1 {
+      text-align: center;
+      font-size: 1.8em;
+      margin-bottom: 20px;
+    }
+    form {
+      margin-bottom: 20px;
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ccc;
+    }
+    input, button {
+      padding: 12px;
+      margin: 8px 0;
+      width: 100%;
+      font-size: 1em;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      background-color: #007BFF;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    table {
+      width: 100%;
+      background: #fff;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+      font-size: 0.95em;
+    }
+    .lunas {
+      background-color: #d4edda;
+    }
+    .belum {
+      background-color: #f8d7da;
+    }
+    .total {
+      font-size: 1.2em;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+    .toggle-dark {
+      margin-bottom: 20px;
+      padding: 10px;
+      background-color: #333;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+    }
+    @media (max-width: 600px) {
+      th, td {
+        font-size: 0.85em;
+        padding: 8px;
+      }
+      h1 {
+        font-size: 1.5em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>CATATAN DOSA</h1>
+  <button class="toggle-dark" onclick="toggleDarkMode()">Mode Gelap / Terang</button>
+  <div class="total" id="totalDisplay">💰 Total Hutang: Rp 0</div>
+
+  <form id="debtForm">
+    <input type="text" id="name" placeholder="Nama" required />
+    <input type="number" id="amount" placeholder="Jumlah Hutang" required />
+    <input type="date" id="date" required />
+    <button type="submit">Tambah Catatan Hutang</button>
+  </form>
+
+  <table id="debtTable">
+    <thead>
+      <tr>
+        <th>Nama</th>
+        <th>Jumlah</th>
+        <th>Tanggal</th>
+        <th>Status</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const form = document.getElementById('debtForm');
+    const tableBody = document.querySelector('#debtTable tbody');
+    const totalDisplay = document.getElementById('totalDisplay');
+
+    let debts = JSON.parse(localStorage.getItem('debts')) || [];
+
+    function renderDebts() {
+      tableBody.innerHTML = '';
+      let total = 0;
+      debts.forEach((debt, index) => {
+        const row = document.createElement('tr');
+        row.className = debt.status === 'Lunas' ? 'lunas' : 'belum';
+
+        if (debt.status === 'Belum') {
+          total += parseInt(debt.amount);
+        }
+
+        row.innerHTML = `
+          <td>${debt.name}</td>
+          <td>Rp ${parseInt(debt.amount).toLocaleString()}</td>
+          <td>${debt.date}</td>
+          <td>${debt.status}</td>
+          <td>
+            <button onclick="markPaid(${index})">Lunas</button>
+            <button onclick="deleteDebt(${index})">Hapus</button>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+      totalDisplay.innerText = `💰 Total Hutang: Rp ${total.toLocaleString()}`;
+      localStorage.setItem('debts', JSON.stringify(debts));
+    }
+
+    function markPaid(index) {
+      debts[index].status = 'Lunas';
+      renderDebts();
+    }
+
+    function deleteDebt(index) {
+      if (confirm("Yakin ingin menghapus catatan ini?")) {
+        debts.splice(index, 1);
+        renderDebts();
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value;
+      const amount = document.getElementById('amount').value;
+      const date = document.getElementById('date').value;
+
+      debts.push({ name, amount, date, status: 'Belum' });
+      form.reset();
+      renderDebts();
+    });
+
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark-mode');
+    }
+
+    // Load saat halaman dibuka
+    renderDebts();
+  </script>
+</body>
+</html>
